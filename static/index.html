@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>От ларька до торговой сети</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-title">От ларька до торговой сети</div>
+        <div class="brand-sub" id="seed-badge">Seed: 42</div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="stat-label">День</span>
+          <span class="stat-value" id="top-day">День 1 · Пн</span>
+        </div>
+        <div class="stat-pill" id="cash-pill">
+          <span class="stat-label">Касса</span>
+          <span class="stat-value" id="top-cash">30 000 ₽</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Уровень и склад</span>
+          <span class="stat-value" id="top-level">Ур. 1: Ларёк (0/150)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="btn-next-day">Следующий день →</button>
+        <button class="btn btn-secondary" id="btn-new-game">Новая игра</button>
+      </div>
+    </div>
+
+    <div class="alert-banner hidden" id="cash-gap-banner">
+      ⚠️ <strong>Кассовый разрыв!</strong> Касса в минусе (<span id="streak-count">1</span> из 3 дней до банкротства). Распродайте остатки и сократите закупки.
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="shop" role="tab" aria-selected="true">Магазин</button>
+      <button class="tab-btn" data-tab="accounting" role="tab" aria-selected="false">Учёт</button>
+      <button class="tab-btn" data-tab="automation" role="tab" aria-selected="false">Автоматизация</button>
+      <button class="tab-btn" data-tab="adaptation" role="tab" aria-selected="false">Адаптация</button>
+      <button class="tab-btn" data-tab="advisor" role="tab" aria-selected="false">Советник</button>
+    </nav>
+
+    <!-- TAB: МАГАЗИН -->
+    <section class="tab-panel active" id="tab-shop">
+      <div class="card upgrade-card" id="upgrade-card"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Товары на полках</h2>
+            <p class="muted">Покупайте партии по закупочной цене и управляйте розничной ценой. Скоропорт списывается по FIFO.</p>
+          </div>
+          <div class="capacity-meter" id="capacity-meter"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Остаток</th>
+                <th>Закуп</th>
+                <th>Цена продажи</th>
+                <th>Прогноз спроса</th>
+                <th>Прошлый день</th>
+                <th>Закупить</th>
+              </tr>
+            </thead>
+            <tbody id="shop-products-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: УЧЁТ -->
+    <section class="tab-panel" id="tab-accounting">
+      <div class="kpi-grid" id="accounting-kpis"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Динамика кассы и чистой прибыли</h2>
+            <p class="muted">По данным закрытых дней (рубли).</p>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="dot dot-cash"></span> Касса</span>
+            <span class="legend-item"><span class="dot dot-profit"></span> Чистая прибыль</span>
+          </div>
+        </div>
+        <div id="svg-chart-wrap" class="svg-chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Ежедневный отчёт (P&amp;L)</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>День</th>
+                <th>Выручка</th>
+                <th>COGS (FIFO)</th>
+                <th>Валовая</th>
+                <th>Расходы</th>
+                <th>Списания</th>
+                <th>Чистая прибыль</th>
+                <th>Упущено шт.</th>
+                <th>Касса</th>
+              </tr>
+            </thead>
+            <tbody id="reports-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Книга операций (Ledger)</h2>
+            <p class="muted" id="invariant-badge">Сверка баланса...</p>
+          </div>
+          <div class="filter-group">
+            <label for="ledger-day-filter">Фильтр по дню:</label>
+            <select id="ledger-day-filter" class="input-sm">
+              <option value="">Все дни</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>День</th>
+                <th>Тип</th>
+                <th>Товар</th>
+                <th>Кол-во</th>
+                <th>Движение денег</th>
+                <th>Себестоимость / Списание</th>
+                <th>Комментарий</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: АВТОМАТИЗАЦИЯ -->
+    <section class="tab-panel" id="tab-automation">
+      <div class="unlocks-grid" id="automation-unlocks"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Правила автоматизации по товарам</h2>
+            <p class="muted">Автоматизация срабатывает в начале каждого дня: сначала автозаказ (с ур. 2), затем автоцена (с ур. 3).</p>
+          </div>
+          <button class="btn btn-primary" id="btn-save-all-rules">Сохранить все правила</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Автозаказ (ур. 2)</th>
+                <th>Точка заказа</th>
+                <th>Целевой запас / Умный запас</th>
+                <th>Автоцена (ур. 3)</th>
+                <th>Наценка %</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="automation-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: АДАПТАЦИЯ -->
+    <section class="tab-panel" id="tab-adaptation">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Адаптация модели спроса</h2>
+            <p class="muted" id="adapt-subtitle">
+              Система обучается на реальном сигнале спроса (продажи + упущенный спрос) с темпом обучения α = 0.3 и корректирует эластичность при изменении цены &gt; 5%.
+            </p>
+          </div>
+          <button class="btn btn-danger-outline" id="btn-reset-adapt">Сбросить адаптацию</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Начальный прогноз</th>
+                <th>Текущий прогноз</th>
+                <th>Начальная эластичность</th>
+                <th>Текущая эластичность</th>
+                <th>Вчера (цена / спрос)</th>
+              </tr>
+            </thead>
+            <tbody id="adapt-params-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Журнал изменений адаптации</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>День</th>
+                <th>Товар</th>
+                <th>Параметр</th>
+                <th>Было</th>
+                <th>Стало</th>
+                <th>Почему изменилось</th>
+              </tr>
+            </thead>
+            <tbody id="adapt-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: СОВЕТНИК -->
+    <section class="tab-panel" id="tab-advisor">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Советник управляющего</h2>
+            <p class="muted">Рекомендации формируются по вашим текущим цифрам. <span id="advisor-source-badge" class="badge">Локальный анализ</span></p>
+          </div>
+          <button class="btn btn-primary" id="btn-refresh-advice">Обновить советы</button>
+        </div>
+        <div class="tips-list" id="advisor-tips"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Day Summary Modal -->
+  <div class="modal-backdrop hidden" id="day-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="day-modal-title">Итоги дня</h3>
+        <button class="modal-close" data-close="day-modal">×</button>
+      </div>
+      <div class="modal-body" id="day-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="day-modal">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Game Modal -->
+  <div class="modal-backdrop hidden" id="new-game-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Новая игра</h3>
+        <button class="modal-close" data-close="new-game-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Текущий прогресс будет сброшен. Одинаковый seed даёт воспроизводимый спрос по дням.</p>
+        <div class="form-field">
+          <label for="new-game-seed">Seed генератора (целое число)</label>
+          <input type="number" id="new-game-seed" class="input" value="42" step="1" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="new-game-modal">Отмена</button>
+        <button class="btn btn-primary" id="btn-confirm-new-game">Начать заново</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bankruptcy Overlay Modal -->
+  <div class="modal-backdrop hidden" id="bankrupt-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Банкротство</h3>
+      </div>
+      <div class="modal-body">
+        <p>Касса оставалась отрицательной 3 дня подряд. Магазин закрыт из-за кассового разрыва.</p>
+        <p class="muted">Попробуйте снова: не перекупайте скоропортящиеся товары и следите за постоянными расходами.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-bankrupt-restart">Начать заново</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
