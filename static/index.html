@@ -3,25 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d14" />
   <title>От ларька до торговой сети</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2346d9c3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%230b0d14' stroke='%2346d9c3'/%3E%3Cpath d='M7 15l3-3 3 2 4-5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/fonts/fonts.css" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-block">
-        <div class="brand-title">От ларька до торговой сети</div>
-        <div class="brand-sub" id="seed-badge">Seed: 42</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24">
+            <path d="M4 10l1.5-5h13L20 10" />
+            <path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9Z" />
+            <path d="M9 20v-5h6v5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">От ларька до торговой сети</div>
+          <div class="brand-sub"><span id="seed-badge" class="mono">Seed: 42</span> · симулятор розничного учёта</div>
+        </div>
       </div>
 
       <div class="stats-bar">
         <div class="stat-pill">
           <span class="stat-label">День</span>
-          <span class="stat-value" id="top-day">День 1 · Пн</span>
+          <span class="stat-value mono" id="top-day">День 1 · Пн</span>
         </div>
         <div class="stat-pill" id="cash-pill">
           <span class="stat-label">Касса</span>
-          <span class="stat-value" id="top-cash">30 000 ₽</span>
+          <span class="stat-value mono" id="top-cash">30 000 ₽</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">Уровень и склад</span>
@@ -30,23 +42,45 @@
       </div>
 
       <div class="topbar-actions">
-        <button class="btn btn-primary" id="btn-next-day">Следующий день →</button>
+        <button class="btn btn-primary" id="btn-next-day">
+          <span>Следующий день</span>
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+        </button>
         <button class="btn btn-secondary" id="btn-new-game">Новая игра</button>
       </div>
     </div>
 
-    <div class="alert-banner hidden" id="cash-gap-banner">
-      ⚠️ <strong>Кассовый разрыв!</strong> Касса в минусе (<span id="streak-count">1</span> из 3 дней до банкротства). Распродайте остатки и сократите закупки.
+    <div class="alert-banner hidden" id="cash-gap-banner" role="alert">
+      <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 9v4" /><path d="M12 17h.01" />
+        <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      </svg>
+      <span><strong>Кассовый разрыв.</strong> Касса в минусе (<span id="streak-count" class="mono">1</span> из 3 дней до банкротства). Распродайте остатки и сократите закупки.</span>
     </div>
   </header>
 
   <main class="container">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="shop" role="tab" aria-selected="true">Магазин</button>
-      <button class="tab-btn" data-tab="accounting" role="tab" aria-selected="false">Учёт</button>
-      <button class="tab-btn" data-tab="automation" role="tab" aria-selected="false">Автоматизация</button>
-      <button class="tab-btn" data-tab="adaptation" role="tab" aria-selected="false">Адаптация</button>
-      <button class="tab-btn" data-tab="advisor" role="tab" aria-selected="false">Советник</button>
+    <nav class="tabs" role="tablist" aria-label="Разделы игры">
+      <button class="tab-btn active" data-tab="shop" role="tab" aria-selected="true">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10" /><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9Z" /></svg>
+        <span>Магазин</span>
+      </button>
+      <button class="tab-btn" data-tab="accounting" role="tab" aria-selected="false">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16" /><path d="M6 15l4-4 3 3 5-6" /></svg>
+        <span>Учёт</span>
+      </button>
+      <button class="tab-btn" data-tab="automation" role="tab" aria-selected="false">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
+        <span>Автоматизация</span>
+      </button>
+      <button class="tab-btn" data-tab="adaptation" role="tab" aria-selected="false">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16" /><path d="M4 12h10" /><path d="M4 18h14" /><circle cx="17" cy="12" r="2" /></svg>
+        <span>Адаптация</span>
+      </button>
+      <button class="tab-btn" data-tab="advisor" role="tab" aria-selected="false">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></svg>
+        <span>Советник</span>
+      </button>
     </nav>
 
     <!-- TAB: МАГАЗИН -->
@@ -66,10 +100,10 @@
             <thead>
               <tr>
                 <th>Товар</th>
-                <th>Остаток</th>
-                <th>Закуп</th>
+                <th class="num">Остаток</th>
+                <th class="num">Закуп</th>
                 <th>Цена продажи</th>
-                <th>Прогноз спроса</th>
+                <th class="num">Прогноз спроса</th>
                 <th>Прошлый день</th>
                 <th>Закупить</th>
               </tr>
@@ -88,11 +122,11 @@
         <div class="card-header">
           <div>
             <h2>Динамика кассы и чистой прибыли</h2>
-            <p class="muted">По данным закрытых дней (рубли).</p>
+            <p class="muted">По данным закрытых дней, в рублях.</p>
           </div>
           <div class="chart-legend">
-            <span class="legend-item"><span class="dot dot-cash"></span> Касса</span>
-            <span class="legend-item"><span class="dot dot-profit"></span> Чистая прибыль</span>
+            <span class="legend-item"><span class="dot dot-cash"></span>Касса</span>
+            <span class="legend-item"><span class="dot dot-profit"></span>Чистая прибыль</span>
           </div>
         </div>
         <div id="svg-chart-wrap" class="svg-chart-wrap"></div>
@@ -107,14 +141,14 @@
             <thead>
               <tr>
                 <th>День</th>
-                <th>Выручка</th>
-                <th>COGS (FIFO)</th>
-                <th>Валовая</th>
-                <th>Расходы</th>
-                <th>Списания</th>
-                <th>Чистая прибыль</th>
-                <th>Упущено шт.</th>
-                <th>Касса</th>
+                <th class="num">Выручка</th>
+                <th class="num">COGS (FIFO)</th>
+                <th class="num">Валовая</th>
+                <th class="num">Расходы</th>
+                <th class="num">Списания</th>
+                <th class="num">Чистая прибыль</th>
+                <th class="num">Упущено, шт.</th>
+                <th class="num">Касса</th>
               </tr>
             </thead>
             <tbody id="reports-body"></tbody>
@@ -126,10 +160,10 @@
         <div class="card-header">
           <div>
             <h2>Книга операций (Ledger)</h2>
-            <p class="muted" id="invariant-badge">Сверка баланса...</p>
+            <p class="muted invariant-line" id="invariant-badge">Сверка баланса...</p>
           </div>
           <div class="filter-group">
-            <label for="ledger-day-filter">Фильтр по дню:</label>
+            <label for="ledger-day-filter">Фильтр по дню</label>
             <select id="ledger-day-filter" class="input-sm">
               <option value="">Все дни</option>
             </select>
@@ -139,13 +173,13 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>#</th>
+                <th class="num">#</th>
                 <th>День</th>
                 <th>Тип</th>
                 <th>Товар</th>
-                <th>Кол-во</th>
-                <th>Движение денег</th>
-                <th>Себестоимость / Списание</th>
+                <th class="num">Кол-во</th>
+                <th class="num">Движение денег</th>
+                <th class="num">Себестоимость / Списание</th>
                 <th>Комментарий</th>
               </tr>
             </thead>
@@ -203,11 +237,11 @@
             <thead>
               <tr>
                 <th>Товар</th>
-                <th>Начальный прогноз</th>
-                <th>Текущий прогноз</th>
-                <th>Начальная эластичность</th>
-                <th>Текущая эластичность</th>
-                <th>Вчера (цена / спрос)</th>
+                <th class="num">Начальный прогноз</th>
+                <th class="num">Текущий прогноз</th>
+                <th class="num">Начальная эластичность</th>
+                <th class="num">Текущая эластичность</th>
+                <th class="num">Вчера (цена / спрос)</th>
               </tr>
             </thead>
             <tbody id="adapt-params-body"></tbody>
@@ -226,8 +260,8 @@
                 <th>День</th>
                 <th>Товар</th>
                 <th>Параметр</th>
-                <th>Было</th>
-                <th>Стало</th>
+                <th class="num">Было</th>
+                <th class="num">Стало</th>
                 <th>Почему изменилось</th>
               </tr>
             </thead>
@@ -253,14 +287,16 @@
   </main>
 
   <!-- Toast notifications -->
-  <div class="toast-container" id="toast-container"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <!-- Day Summary Modal -->
   <div class="modal-backdrop hidden" id="day-modal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
       <div class="modal-header">
         <h3 id="day-modal-title">Итоги дня</h3>
-        <button class="modal-close" data-close="day-modal">×</button>
+        <button class="modal-close" data-close="day-modal" aria-label="Закрыть">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
       </div>
       <div class="modal-body" id="day-modal-body"></div>
       <div class="modal-footer">
@@ -271,16 +307,18 @@
 
   <!-- New Game Modal -->
   <div class="modal-backdrop hidden" id="new-game-modal">
-    <div class="modal modal-sm">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
       <div class="modal-header">
-        <h3>Новая игра</h3>
-        <button class="modal-close" data-close="new-game-modal">×</button>
+        <h3 id="new-game-title">Новая игра</h3>
+        <button class="modal-close" data-close="new-game-modal" aria-label="Закрыть">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
       </div>
       <div class="modal-body">
         <p class="muted">Текущий прогресс будет сброшен. Одинаковый seed даёт воспроизводимый спрос по дням.</p>
         <div class="form-field">
           <label for="new-game-seed">Seed генератора (целое число)</label>
-          <input type="number" id="new-game-seed" class="input" value="42" step="1" />
+          <input type="number" id="new-game-seed" class="input mono" value="42" step="1" />
         </div>
       </div>
       <div class="modal-footer">
@@ -292,9 +330,9 @@
 
   <!-- Bankruptcy Overlay Modal -->
   <div class="modal-backdrop hidden" id="bankrupt-modal">
-    <div class="modal modal-sm">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="bankrupt-title">
       <div class="modal-header">
-        <h3>Банкротство</h3>
+        <h3 id="bankrupt-title">Банкротство</h3>
       </div>
       <div class="modal-body">
         <p>Касса оставалась отрицательной 3 дня подряд. Магазин закрыт из-за кассового разрыва.</p>

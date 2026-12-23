@@ -19,6 +19,10 @@
     upgrade: "Улучшение",
   };
 
+  const ICON_CHECK = `<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const ICON_CROSS = `<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+  const ICON_WARN = `<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>`;
+
   function fmtRub(val) {
     const n = Math.round(Number(val) || 0);
     return n.toLocaleString("ru-RU") + " ₽";
@@ -110,39 +114,59 @@
     const g = state.game;
     if (!g) return;
 
-    // Upgrade card
+    // Upgrade card + 4-step progression track
     const upCard = document.getElementById("upgrade-card");
+    const shortNames = { 1: "Ларёк", 2: "Магазин", 3: "Супермаркет", 4: "Сеть (2 точки)" };
+    const trackHtml = `
+      <div class="level-track" aria-label="Уровни развития магазина">
+        ${(g.levels || []).map((lvl) => {
+          const cls = lvl.level < g.level ? "done" : lvl.level === g.level ? "current" : "";
+          return `
+            <div class="level-step ${cls}">
+              <span class="step-num">${lvl.level}</span>
+              <span class="step-name">${escapeHtml(shortNames[lvl.level] || lvl.name_ru)}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
     if (g.next_level) {
       const n = g.next_level;
       const canAfford = !g.is_bankrupt && g.cash >= n.upgrade_cost;
       upCard.innerHTML = `
-        <div class="upgrade-info">
-          <h3>Следующий уровень: ${escapeHtml(n.name_ru)} (Ур. ${n.level})</h3>
-          <div class="upgrade-meta">
-            <span>Спрос: <strong>×${n.demand_multiplier}</strong></span>
-            <span>Склад: <strong>${n.capacity} шт.</strong></span>
-            <span>Аренда/ЗП: <strong>${fmtRub(n.daily_rent + n.daily_salaries)}/день</strong></span>
-            <span>Откроет: <strong>${escapeHtml(n.unlock_ru)}</strong></span>
+        <div class="upgrade-top">
+          <div class="upgrade-info">
+            <h3>Следующий уровень: ${escapeHtml(n.name_ru)} (Ур. ${n.level})</h3>
+            <div class="upgrade-meta">
+              <span>Спрос <strong>×${n.demand_multiplier}</strong></span>
+              <span>Склад <strong>${n.capacity} шт.</strong></span>
+              <span>Аренда и ЗП <strong>${fmtRub(n.daily_rent + n.daily_salaries)}/день</strong></span>
+              <span>Откроет: <strong style="font-family:var(--ff)">${escapeHtml(n.unlock_ru)}</strong></span>
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-primary" id="btn-upgrade" ${canAfford ? "" : "disabled"}>
+              Улучшить за ${fmtRub(n.upgrade_cost)}
+            </button>
           </div>
         </div>
-        <div>
-          <button class="btn btn-primary" id="btn-upgrade" ${canAfford ? "" : "disabled"}>
-            Улучшить за ${fmtRub(n.upgrade_cost)}
-          </button>
-        </div>
+        ${trackHtml}
       `;
       document.getElementById("btn-upgrade").addEventListener("click", handleUpgrade);
     } else {
       upCard.innerHTML = `
-        <div class="upgrade-info">
-          <h3>Максимальный уровень: ${escapeHtml(g.level_name)}</h3>
-          <div class="upgrade-meta">
-            <span>Работают 2 торговые точки</span>
-            <span>Множитель спроса: <strong>×${g.demand_multiplier}</strong></span>
-            <span>Склад: <strong>${g.capacity} шт.</strong></span>
+        <div class="upgrade-top">
+          <div class="upgrade-info">
+            <h3>Максимальный уровень: ${escapeHtml(g.level_name)}</h3>
+            <div class="upgrade-meta">
+              <span>Работают 2 торговые точки</span>
+              <span>Множитель спроса <strong>×${g.demand_multiplier}</strong></span>
+              <span>Склад <strong>${g.capacity} шт.</strong></span>
+            </div>
           </div>
+          <span class="badge badge-success">Все функции открыты</span>
         </div>
-        <span class="badge badge-success">Все функции открыты</span>
+        ${trackHtml}
       `;
     }
 
@@ -173,29 +197,29 @@
 
       tr.innerHTML = `
         <td>
-          <strong>${escapeHtml(p.name_ru)}</strong><br/>
+          <div class="cell-title">${escapeHtml(p.name_ru)}</div>
           ${perishBadge}
         </td>
-        <td>
-          <span class="${stockClass}"><strong>${p.stock}</strong> шт.</span>
-          ${expNote}
+        <td class="num">
+          <span class="${stockClass}">${p.stock} шт.</span>
+          ${expNote ? `<div style="margin-top:3px">${expNote}</div>` : ""}
         </td>
-        <td>${fmtRub(p.buy_price)}</td>
+        <td class="num">${fmtRub(p.buy_price)}</td>
         <td>
           <div class="inline-group">
             <input type="number" class="input-sm input-num price-input" data-product="${p.id}" value="${p.price}" min="1" step="1" />
             <button class="btn btn-secondary btn-sm btn-set-price" data-product="${p.id}">Ок</button>
           </div>
-          <div class="muted" style="font-size:11px">Баз.: ${fmtRub(p.base_sell_price)}</div>
+          <div class="cell-sub mono">Баз.: ${fmtRub(p.base_sell_price)}</div>
         </td>
-        <td><strong>${p.forecast.toFixed(1)}</strong> шт./дн.</td>
+        <td class="num"><strong>${p.forecast.toFixed(1)}</strong> шт./дн.</td>
         <td>${lastDayText}</td>
         <td>
           <div class="inline-group">
             <input type="number" class="input-sm input-num buy-input" data-product="${p.id}" value="${suggestedQty}" min="1" step="1" />
             <button class="btn btn-primary btn-sm btn-buy" data-product="${p.id}">Купить</button>
           </div>
-          <div class="muted" style="font-size:11px">На 1 дн.: ~${suggestedQty} шт. (${fmtRub(suggestedQty * p.buy_price)})</div>
+          <div class="cell-sub mono">На 1 дн.: ~${suggestedQty} шт. (${fmtRub(suggestedQty * p.buy_price)})</div>
         </td>
       `;
       tbody.appendChild(tr);
@@ -251,6 +275,10 @@
 
     const cashPoints = reports.map((r, i) => `${xFor(i).toFixed(1)},${yFor(r.cash_end).toFixed(1)}`).join(" ");
     const profitPoints = reports.map((r, i) => `${xFor(i).toFixed(1)},${yFor(r.net_profit).toFixed(1)}`).join(" ");
+    const baseBottomY = yFor(0).toFixed(1);
+    const firstX = xFor(0).toFixed(1);
+    const lastX = xFor(reports.length - 1).toFixed(1);
+    const cashAreaPoints = reports.length > 1 ? `${firstX},${baseBottomY} ${cashPoints} ${lastX},${baseBottomY}` : "";
 
     const gridLines = [];
     const steps = 4;
@@ -258,32 +286,32 @@
       const val = minV + (span * s) / steps;
       const y = yFor(val);
       gridLines.push(`
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />
-        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(val).toLocaleString("ru-RU")}</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}" stroke="rgba(238,240,245,0.08)" stroke-width="1" />
+        <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#7a8296">${Math.round(val).toLocaleString("ru-RU")}</text>
       `);
     }
 
     const zeroY = yFor(0);
-    const zeroLine = `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${width - padR}" y2="${zeroY.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2" />`;
+    const zeroLine = `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${width - padR}" y2="${zeroY.toFixed(1)}" stroke="rgba(238,240,245,0.22)" stroke-dasharray="4 4" stroke-width="1" />`;
 
     const xLabels = reports
       .map((r, i) => {
         if (reports.length > 14 && i % 2 !== 0 && i !== reports.length - 1) return "";
-        return `<text x="${xFor(i).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">Д${r.day}</text>`;
+        return `<text x="${xFor(i).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#7a8296">Д${r.day}</text>`;
       })
       .join("");
 
     const cashDots = reports
       .map(
         (r, i) =>
-          `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(r.cash_end).toFixed(1)}" r="4" fill="#2563eb"><title>День ${r.day}: Касса ${fmtRub(r.cash_end)}</title></circle>`
+          `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(r.cash_end).toFixed(1)}" r="4.5" fill="#46d9c3" stroke="#11141c" stroke-width="2"><title>День ${r.day}: Касса ${fmtRub(r.cash_end)}</title></circle>`
       )
       .join("");
 
     const profitDots = reports
       .map(
         (r, i) =>
-          `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(r.net_profit).toFixed(1)}" r="4" fill="#16a34a"><title>День ${r.day}: Чистая прибыль ${fmtRub(r.net_profit)}</title></circle>`
+          `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(r.net_profit).toFixed(1)}" r="4" fill="#4cc38a" stroke="#11141c" stroke-width="2"><title>День ${r.day}: Чистая прибыль ${fmtRub(r.net_profit)}</title></circle>`
       )
       .join("");
 
@@ -291,8 +319,9 @@
       <svg class="trend-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="График кассы и чистой прибыли">
         ${gridLines.join("")}
         ${zeroLine}
-        <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${cashPoints}" />
-        <polyline fill="none" stroke="#16a34a" stroke-width="2.5" points="${profitPoints}" />
+        ${cashAreaPoints ? `<polygon fill="rgba(70,217,195,0.08)" points="${cashAreaPoints}" />` : ""}
+        <polyline fill="none" stroke="#46d9c3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${cashPoints}" />
+        <polyline fill="none" stroke="#4cc38a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${profitPoints}" />
         ${cashDots}
         ${profitDots}
         ${xLabels}
@@ -336,15 +365,15 @@
         .map(
           (r) => `
         <tr>
-          <td><strong>День ${r.day}</strong></td>
-          <td>${fmtRub(r.revenue)}</td>
-          <td>${fmtRub(r.cogs)}</td>
-          <td>${fmtRub(r.gross_profit)}</td>
-          <td>${fmtRub(r.expenses)}</td>
-          <td class="${r.writeoffs > 0 ? "text-neg" : ""}">${fmtRub(r.writeoffs)}</td>
-          <td class="${r.net_profit >= 0 ? "text-pos" : "text-neg"}">${fmtRub(r.net_profit)}</td>
-          <td>${r.lost_sales}</td>
-          <td class="${r.cash_end < 0 ? "text-neg" : ""}"><strong>${fmtRub(r.cash_end)}</strong></td>
+          <td class="cell-title cell-nowrap">День ${r.day}</td>
+          <td class="num">${fmtRub(r.revenue)}</td>
+          <td class="num">${fmtRub(r.cogs)}</td>
+          <td class="num">${fmtRub(r.gross_profit)}</td>
+          <td class="num">${fmtRub(r.expenses)}</td>
+          <td class="num ${r.writeoffs > 0 ? "text-neg" : ""}">${fmtRub(r.writeoffs)}</td>
+          <td class="num ${r.net_profit >= 0 ? "text-pos" : "text-neg"}">${fmtRub(r.net_profit)}</td>
+          <td class="num">${r.lost_sales}</td>
+          <td class="num ${r.cash_end < 0 ? "text-neg" : ""}">${fmtRub(r.cash_end)}</td>
         </tr>
       `
         )
@@ -352,8 +381,10 @@
     }
 
     const invBadge = document.getElementById("invariant-badge");
-    const okText = ledger.invariant_ok ? "✅ Баланс сходится" : "❌ Расхождение";
-    invBadge.textContent = `${okText}: старт ${fmtRub(ledger.start_cash)} + операции (${fmtRub(ledger.ledger_sum)}) = ${fmtRub(ledger.cash_now)}`;
+    invBadge.className = `muted invariant-line ${ledger.invariant_ok ? "ok" : "fail"}`;
+    const okIcon = ledger.invariant_ok ? ICON_CHECK : ICON_CROSS;
+    const okText = ledger.invariant_ok ? "Баланс сходится" : "Расхождение баланса";
+    invBadge.innerHTML = `${okIcon}<span>${okText}: <span class="mono">старт ${fmtRub(ledger.start_cash)} + операции (${fmtRub(ledger.ledger_sum)}) = ${fmtRub(ledger.cash_now)}</span></span>`;
 
     const daySel = document.getElementById("ledger-day-filter");
     const curFilter = state.ledgerDayFilter;
@@ -371,13 +402,13 @@
           const costStr = e.cost > 0 ? fmtRub(e.cost) : "—";
           return `
             <tr>
-              <td>${e.id}</td>
-              <td>День ${e.day}</td>
+              <td class="num">${e.id}</td>
+              <td class="mono">Д${e.day}</td>
               <td><span class="badge">${TYPE_LABELS[e.type] || escapeHtml(e.type)}</span></td>
               <td>${escapeHtml(productName(e.product))}</td>
-              <td>${e.qty || "—"}</td>
-              <td class="${amtCls}">${amtStr}</td>
-              <td>${costStr}</td>
+              <td class="num">${e.qty || "—"}</td>
+              <td class="num ${amtCls}">${amtStr}</td>
+              <td class="num">${costStr}</td>
               <td>${escapeHtml(e.note_ru)}</td>
             </tr>
           `;
@@ -499,12 +530,12 @@
 
         return `
           <tr>
-            <td><strong>${escapeHtml(p.name_ru)}</strong></td>
-            <td>${p.initial_forecast.toFixed(2)}</td>
-            <td><strong>${p.forecast.toFixed(2)}</strong> ${fDeltaBadge}</td>
-            <td>${p.initial_elasticity.toFixed(2)}</td>
-            <td><strong>${p.elasticity.toFixed(3)}</strong> ${eDeltaBadge}</td>
-            <td>${lastObs}</td>
+            <td class="cell-title">${escapeHtml(p.name_ru)}</td>
+            <td class="num">${p.initial_forecast.toFixed(2)}</td>
+            <td class="num"><strong>${p.forecast.toFixed(2)}</strong> ${fDeltaBadge}</td>
+            <td class="num">${p.initial_elasticity.toFixed(2)}</td>
+            <td class="num"><strong>${p.elasticity.toFixed(3)}</strong> ${eDeltaBadge}</td>
+            <td class="num">${lastObs}</td>
           </tr>
         `;
       })
@@ -518,11 +549,11 @@
         .map(
           (entry) => `
         <tr>
-          <td>День ${entry.day}</td>
+          <td class="mono">Д${entry.day}</td>
           <td>${escapeHtml(productName(entry.product))}</td>
           <td><span class="badge">${entry.param === "forecast" ? "Прогноз" : "Эластичность"}</span></td>
-          <td>${entry.old_val}</td>
-          <td><strong>${entry.new_val}</strong></td>
+          <td class="num">${entry.old_val}</td>
+          <td class="num"><strong>${entry.new_val}</strong></td>
           <td>${escapeHtml(entry.reason_ru)}</td>
         </tr>
       `
@@ -616,7 +647,7 @@
     try {
       const res = await apiFetch("/api/upgrade", { method: "POST" });
       const act = res.action;
-      showToast(`Магазин улучшен до уровня «${act.name_ru}» за ${fmtRub(act.cost)}!`, "success");
+      showToast(`Магазин улучшен до уровня «${act.name_ru}» за ${fmtRub(act.cost)}`, "success");
       await refreshAll();
     } catch (err) {
       showToast(err.message, "error");
@@ -682,7 +713,7 @@
           <div class="summary-item"><div class="label">Упущенный спрос</div><div class="val">${s.lost_sales} шт.</div></div>
           <div class="summary-item"><div class="label">Автозаказ / Адаптация</div><div class="val">+${s.auto_bought_units} шт. / ${s.adapt_changes_count} изм.</div></div>
         </div>
-        ${s.cash_gap && !s.is_bankrupt ? `<p class="text-neg" style="margin-top:12px;">⚠️ Кассовый разрыв (${s.negative_cash_streak} из 3 дней подряд в минусе).</p>` : ""}
+        ${s.cash_gap && !s.is_bankrupt ? `<p class="text-neg invariant-line" style="margin-top:12px;">${ICON_WARN}<span>Кассовый разрыв (${s.negative_cash_streak} из 3 дней подряд в минусе).</span></p>` : ""}
       `;
       await refreshAll();
       if (!s.is_bankrupt) {
